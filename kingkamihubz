@@ -1,0 +1,524 @@
+-- KINGKAMI HUB: Revamped 2025 | Created by ChatGPT for Roblox Executor Environments
+-- ✨ Theme: Purple Cyber / Modern Techno
+
+-- Services
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+local StarterGui = game:GetService("StarterGui")
+local RunService = game:GetService("RunService")
+local HttpService = game:GetService("HttpService")
+
+-- Player Vars
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+
+-- Function to update the Hitbox
+local function updateHitbox(hitbox)
+    if hitbox and hitbox:IsA("BasePart") then
+        -- Use the size from your UI inputs if available; fallback to 7,7,4 as default
+        local sizeX, sizeY, sizeZ = 7, 7, 4
+        if hitbox.Parent and hitbox.Parent.Parent and hitbox.Parent.Parent:FindFirstChild("KingKamiHub") then
+            -- We will update this size later to sync with UI input if needed
+        end
+        hitbox.Size = Vector3.new(sizeX, sizeY, sizeZ)
+        hitbox.Transparency = 0.5
+        hitbox.Color = Color3.fromRGB(200, 160, 255)  -- Light purple
+        print("Hitbox size updated to 7x7x4 and transparency set to 0.5")
+    else
+        warn("Hitbox not found or not a BasePart!")
+    end
+end
+
+-- Handle character spawn to update hitbox if exists
+player.CharacterAdded:Connect(function(character)
+    local hitbox = character:WaitForChild("Hitbox", 5) -- Wait up to 5 seconds for the part
+    updateHitbox(hitbox)
+end)
+
+-- Handle already-existing character on script run
+if player.Character then
+    local character = player.Character
+    local hitbox = character:FindFirstChild("Hitbox")
+    updateHitbox(hitbox)
+end
+
+-- Notify loading
+StarterGui:SetCore("SendNotification", {
+    Title = "KingKami Hub",
+    Text = "Loading KingKami Hub now...",
+    Duration = 3,
+    Icon = "rbxassetid://13310584044" -- example cyber-themed icon, can be changed
+})
+
+wait(3) -- wait for the notification to finish
+
+-- Main GUI
+local screenGui = Instance.new("ScreenGui", game.CoreGui)
+screenGui.Name = "KingKamiHub"
+screenGui.IgnoreGuiInset = true
+screenGui.ResetOnSpawn = false
+
+-- Blur Effect
+local blur = Instance.new("BlurEffect")
+blur.Size = 20
+blur.Parent = Lighting
+blur.Enabled = true
+
+
+-- Configuration
+local config = {
+    isVisible = true,
+    theme = "Purple Cyber",
+    applyGlow = true,
+    blurEnabled = true,
+}
+
+-- UI Holder Frame
+local mainFrame = Instance.new("Frame", screenGui)
+mainFrame.Size = UDim2.new(0, 600, 0, 400)
+mainFrame.Position = UDim2.new(0.5, -300, 0.5, -200)
+mainFrame.BackgroundColor3 = Color3.fromRGB(20, 10, 30)
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.Draggable = true
+mainFrame.Visible = true
+
+-- UI Glow Stroke
+local stroke = Instance.new("UIStroke", mainFrame)
+stroke.Color = Color3.fromRGB(200, 0, 255)
+stroke.Thickness = 2
+stroke.Transparency = 0.2
+
+-- Welcome Label
+local welcomeText = Instance.new("TextLabel", mainFrame)
+welcomeText.Size = UDim2.new(1, 0, 0, 50)
+welcomeText.Position = UDim2.new(0, 0, 0, 0)
+welcomeText.BackgroundTransparency = 1
+welcomeText.Text = "👑  KingKami Hub 👑"
+welcomeText.Font = Enum.Font.GothamBlack
+welcomeText.TextSize = 20
+welcomeText.TextColor3 = Color3.fromRGB(200, 0, 255)
+
+-- Tab Holder
+local tabFrame = Instance.new("Frame", mainFrame)
+tabFrame.Size = UDim2.new(0, 150, 1, -50)
+tabFrame.Position = UDim2.new(0, 0, 0, 50)
+tabFrame.BackgroundColor3 = Color3.fromRGB(30, 15, 50)
+tabFrame.BorderSizePixel = 0
+
+-- Tab Buttons Table
+local tabs = {
+    "Main", "Player Tweaks", "System", "Misc", "Settings"
+}
+local tabButtons = {}
+local tabContents = {}
+
+-- Tab Content Area
+local contentFrame = Instance.new("Frame", mainFrame)
+contentFrame.Size = UDim2.new(1, -150, 1, -50)
+contentFrame.Position = UDim2.new(0, 150, 0, 50)
+contentFrame.BackgroundColor3 = Color3.fromRGB(25, 10, 40)
+contentFrame.BorderSizePixel = 0
+
+-- Function to create tab buttons
+local function createTabButton(name, index)
+    local button = Instance.new("TextButton", tabFrame)
+    button.Size = UDim2.new(1, 0, 0, 40)
+    button.Position = UDim2.new(0, 0, 0, (index - 1) * 45)
+    button.BackgroundColor3 = Color3.fromRGB(35, 20, 50)
+    button.Text = name
+    button.Font = Enum.Font.GothamBold
+    button.TextSize = 16
+    button.TextColor3 = Color3.fromRGB(255, 255, 255)
+    
+    local stroke = Instance.new("UIStroke", button)
+    stroke.Color = Color3.fromRGB(200, 0, 255)
+    stroke.Thickness = 1
+    stroke.Transparency = 0.3
+
+    return button
+end
+
+-- Create all tabs
+for i, tabName in pairs(tabs) do
+    local tabButton = createTabButton(tabName, i)
+    tabButtons[tabName] = tabButton
+
+    local content = Instance.new("Frame", contentFrame)
+    content.Size = UDim2.new(1, 0, 1, 0)
+    content.BackgroundTransparency = 1
+    content.Visible = (i == 1) -- only first tab visible initially
+    tabContents[tabName] = content
+
+    tabButton.MouseButton1Click:Connect(function()
+        for _, tab in pairs(tabContents) do
+            tab.Visible = false
+        end
+        content.Visible = true
+    end)
+end
+
+-- Main Tab: Explain Features
+do
+    local mainContent = tabContents["Main"]
+    
+    local lines = {
+        "👑 KingKami Hub Feature Overview:",
+        "",
+        "🔹 Main: This overview tab.",
+        "🔹 Player Tweaks: Customize your hitbox size, no cooldowns, and toggles.",
+        "🔹 System: Quick Rejoin, Server Hop, and Discord invite copying.",
+        "🔹 Misc: WalkSpeed and JumpPower number inputs for instant player control.",
+        "🔹 Settings: Theme picker, UI glow toggle, and saving/loading configs.",
+        "",
+        "Hotkeys:",
+        "LeftControl - Toggle UI visibility",
+        "H - Apply Hitbox with current size settings",
+    }
+    
+    for i, text in ipairs(lines) do
+        local label = Instance.new("TextLabel", mainContent)
+        label.Size = UDim2.new(1, -20, 0, 22)
+        label.Position = UDim2.new(0, 10, 0, (i-1)*24)
+        label.BackgroundTransparency = 1
+        label.Text = text
+        label.TextColor3 = Color3.fromRGB(200, 200, 255)
+        label.Font = Enum.Font.Gotham
+        label.TextSize = 16
+        label.TextXAlignment = Enum.TextXAlignment.Left
+    end
+end
+
+-- Player Tweaks Tab
+do
+    local playerTweaks = tabContents["Player Tweaks"]
+
+    -- No Dribble Cooldown toggle
+    local noDribbleToggle = Instance.new("TextButton", playerTweaks)
+    noDribbleToggle.Size = UDim2.new(0, 150, 0, 30)
+    noDribbleToggle.Position = UDim2.new(0, 10, 0, 10)
+    noDribbleToggle.Text = "No Dribble Cooldown: OFF"
+    noDribbleToggle.BackgroundColor3 = Color3.fromRGB(50, 20, 60)
+    noDribbleToggle.TextColor3 = Color3.fromRGB(200, 200, 255)
+    noDribbleToggle.Font = Enum.Font.GothamBold
+    noDribbleToggle.TextSize = 14
+    noDribbleToggle.Active = true
+
+    local noDribbleEnabled = false
+    noDribbleToggle.MouseButton1Click:Connect(function()
+        noDribbleEnabled = not noDribbleEnabled
+        noDribbleToggle.Text = "No Dribble Cooldown: " .. (noDribbleEnabled and "ON" or "OFF")
+        if noDribbleEnabled then
+            print("No Dribble Cooldown enabled.")
+            -- Implement disabling cooldown (dummy here, you need actual hook in your game)
+        else
+            print("No Dribble Cooldown disabled.")
+            -- Re-enable cooldowns
+        end
+    end)
+
+    -- Hitbox Size Inputs (X, Y, Z)
+    local sizes = {7, 7, 4}
+
+    local labels = {"Size X:", "Size Y:", "Size Z:"}
+    local inputs = {}
+
+    for i = 1, 3 do
+        local label = Instance.new("TextLabel", playerTweaks)
+        label.Size = UDim2.new(0, 60, 0, 20)
+        label.Position = UDim2.new(0, 10, 0, 50 + (i-1)*30)
+        label.Text = labels[i]
+        label.TextColor3 = Color3.fromRGB(220, 220, 255)
+        label.BackgroundTransparency = 1
+        label.Font = Enum.Font.Gotham
+        label.TextSize = 14
+        label.TextXAlignment = Enum.TextXAlignment.Left
+
+        local input = Instance.new("TextBox", playerTweaks)
+        input.Size = UDim2.new(0, 80, 0, 20)
+        input.Position = UDim2.new(0, 70, 0, 50 + (i-1)*30)
+        input.Text = tostring(sizes[i])
+        input.ClearTextOnFocus = false
+        input.Font = Enum.Font.Gotham
+        input.TextSize = 14
+        input.TextColor3 = Color3.fromRGB(255, 255, 255)
+        input.BackgroundColor3 = Color3.fromRGB(40, 15, 70)
+        input.BorderSizePixel = 0
+        inputs[i] = input
+    end
+
+    -- Apply Hitbox Button
+    local applyHitboxButton = Instance.new("TextButton", playerTweaks)
+    applyHitboxButton.Size = UDim2.new(0, 150, 0, 30)
+    applyHitboxButton.Position = UDim2.new(0, 10, 0, 140)
+    applyHitboxButton.Text = "Apply Hitbox"
+    applyHitboxButton.BackgroundColor3 = Color3.fromRGB(120, 30, 160)
+    applyHitboxButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    applyHitboxButton.Font = Enum.Font.GothamBold
+    applyHitboxButton.TextSize = 16
+
+    local function applyHitbox()
+        local x = tonumber(inputs[1].Text) or 7
+        local y = tonumber(inputs[2].Text) or 7
+        local z = tonumber(inputs[3].Text) or 4
+        sizes = {x, y, z}
+        local hitbox = character and character:FindFirstChild("Hitbox")
+        if hitbox then
+            hitbox.Size = Vector3.new(x, y, z)
+            hitbox.Transparency = 0.5
+            print("Applied hitbox size:", x, y, z)
+        else
+            warn("Hitbox part not found!")
+        end
+    end
+
+    applyHitboxButton.MouseButton1Click:Connect(applyHitbox)
+
+
+
+    -- Keybind to toggle UI visibility and apply hitbox
+    UserInputService.InputBegan:Connect(function(input, gameProcessed)
+        if gameProcessed then return end
+        if input.KeyCode == Enum.KeyCode.LeftControl then
+            mainFrame.Visible = not mainFrame.Visible
+        elseif input.KeyCode == Enum.KeyCode.H then
+            applyHitbox()
+        end
+    end)
+end
+
+-- System Tab
+do
+    local systemTab = tabContents["System"]
+
+    -- Quick Rejoin Button
+    local rejoinButton = Instance.new("TextButton", systemTab)
+    rejoinButton.Size = UDim2.new(0, 150, 0, 30)
+    rejoinButton.Position = UDim2.new(0, 10, 0, 10)
+    rejoinButton.Text = "Quick Rejoin"
+    rejoinButton.BackgroundColor3 = Color3.fromRGB(120, 30, 160)
+    rejoinButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    rejoinButton.Font = Enum.Font.GothamBold
+    rejoinButton.TextSize = 16
+
+    rejoinButton.MouseButton1Click:Connect(function()
+        local TeleportService = game:GetService("TeleportService")
+        local placeId = game.PlaceId
+        TeleportService:Teleport(placeId, player)
+    end)
+
+    -- Server Hop Button
+    local serverHopButton = Instance.new("TextButton", systemTab)
+    serverHopButton.Size = UDim2.new(0, 150, 0, 30)
+    serverHopButton.Position = UDim2.new(0, 10, 0, 50)
+    serverHopButton.Text = "Server Hop"
+    serverHopButton.BackgroundColor3 = Color3.fromRGB(120, 30, 160)
+    serverHopButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    serverHopButton.Font = Enum.Font.GothamBold
+    serverHopButton.TextSize = 16
+
+    serverHopButton.MouseButton1Click:Connect(function()
+        -- Server hop logic
+        -- For demo, just teleport to same place - replace with actual server hopping code if needed
+        local TeleportService = game:GetService("TeleportService")
+        local placeId = game.PlaceId
+        TeleportService:Teleport(placeId, player)
+    end)
+
+    -- Copy Discord Invite Button
+    local discordButton = Instance.new("TextButton", systemTab)
+    discordButton.Size = UDim2.new(0, 150, 0, 30)
+    discordButton.Position = UDim2.new(0, 10, 0, 90)
+    discordButton.Text = "Copy Discord Invite"
+    discordButton.BackgroundColor3 = Color3.fromRGB(120, 30, 160)
+    discordButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    discordButton.Font = Enum.Font.GothamBold
+    discordButton.TextSize = 16
+
+    discordButton.MouseButton1Click:Connect(function()
+        local discordInvite = "https://discord.gg/yourserver"
+        setclipboard(discordInvite)
+        StarterGui:SetCore("SendNotification", {
+            Title = "Discord Invite Copied",
+            Text = discordInvite,
+            Duration = 3,
+        })
+    end)
+end
+
+-- Misc Tab: WalkSpeed and JumpPower inputs
+do
+    local miscTab = tabContents["Misc"]
+
+    -- WalkSpeed Label and Input
+    local wsLabel = Instance.new("TextLabel", miscTab)
+    wsLabel.Size = UDim2.new(0, 100, 0, 20)
+    wsLabel.Position = UDim2.new(0, 10, 0, 10)
+    wsLabel.Text = "WalkSpeed:"
+    wsLabel.TextColor3 = Color3.fromRGB(220, 220, 255)
+    wsLabel.BackgroundTransparency = 1
+    wsLabel.Font = Enum.Font.Gotham
+    wsLabel.TextSize = 14
+    wsLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+    local wsInput = Instance.new("TextBox", miscTab)
+    wsInput.Size = UDim2.new(0, 80, 0, 20)
+    wsInput.Position = UDim2.new(0, 110, 0, 10)
+    wsInput.Text = tostring(humanoid.WalkSpeed)
+    wsInput.ClearTextOnFocus = false
+    wsInput.Font = Enum.Font.Gotham
+    wsInput.TextSize = 14
+    wsInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+    wsInput.BackgroundColor3 = Color3.fromRGB(40, 15, 70)
+    wsInput.BorderSizePixel = 0
+
+    wsInput.FocusLost:Connect(function(enterPressed)
+        if enterPressed then
+            local val = tonumber(wsInput.Text)
+            if val and val >= 0 and val <= 500 then
+                humanoid.WalkSpeed = val
+            else
+                wsInput.Text = tostring(humanoid.WalkSpeed)
+            end
+        end
+    end)
+
+    -- JumpPower Label and Input
+    local jpLabel = Instance.new("TextLabel", miscTab)
+    jpLabel.Size = UDim2.new(0, 100, 0, 20)
+    jpLabel.Position = UDim2.new(0, 10, 0, 50)
+    jpLabel.Text = "JumpPower:"
+    jpLabel.TextColor3 = Color3.fromRGB(220, 220, 255)
+    jpLabel.BackgroundTransparency = 1
+    jpLabel.Font = Enum.Font.Gotham
+    jpLabel.TextSize = 14
+    jpLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+    local jpInput = Instance.new("TextBox", miscTab)
+    jpInput.Size = UDim2.new(0, 80, 0, 20)
+    jpInput.Position = UDim2.new(0, 110, 0, 50)
+    jpInput.Text = tostring(humanoid.JumpPower)
+    jpInput.ClearTextOnFocus = false
+    jpInput.Font = Enum.Font.Gotham
+    jpInput.TextSize = 14
+    jpInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+    jpInput.BackgroundColor3 = Color3.fromRGB(40, 15, 70)
+    jpInput.BorderSizePixel = 0
+
+    jpInput.FocusLost:Connect(function(enterPressed)
+        if enterPressed then
+            local val = tonumber(jpInput.Text)
+            if val and val >= 0 and val <= 500 then
+                humanoid.JumpPower = val
+            else
+                jpInput.Text = tostring(humanoid.JumpPower)
+            end
+        end
+    end)
+end
+
+-- Settings Tab: Theme & Glow
+do
+    local settingsTab = tabContents["Settings"]
+
+    -- Theme Label and Dropdown (simplified)
+    local themeLabel = Instance.new("TextLabel", settingsTab)
+    themeLabel.Size = UDim2.new(0, 150, 0, 20)
+    themeLabel.Position = UDim2.new(0, 10, 0, 10)
+    themeLabel.Text = "Theme:"
+    themeLabel.TextColor3 = Color3.fromRGB(220, 220, 255)
+    themeLabel.BackgroundTransparency = 1
+    themeLabel.Font = Enum.Font.Gotham
+    themeLabel.TextSize = 14
+    themeLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+    local themeDropdown = Instance.new("TextButton", settingsTab)
+    themeDropdown.Size = UDim2.new(0, 150, 0, 30)
+    themeDropdown.Position = UDim2.new(0, 10, 0, 40)
+    themeDropdown.Text = config.theme
+    themeDropdown.BackgroundColor3 = Color3.fromRGB(80, 30, 110)
+    themeDropdown.TextColor3 = Color3.fromRGB(255, 255, 255)
+    themeDropdown.Font = Enum.Font.GothamBold
+    themeDropdown.TextSize = 16
+
+    local themeOptions = {"Purple Cyber", "Neon Green", "Midnight Blue", "Classic"}
+
+    themeDropdown.MouseButton1Click:Connect(function()
+        local currentIndex = table.find(themeOptions, config.theme) or 1
+        local nextIndex = currentIndex + 1
+        if nextIndex > #themeOptions then nextIndex = 1 end
+        config.theme = themeOptions[nextIndex]
+        themeDropdown.Text = config.theme
+        -- Apply theme colors (demo: just changing stroke color)
+        local colors = {
+            ["Purple Cyber"] = Color3.fromRGB(200, 0, 255),
+            ["Neon Green"] = Color3.fromRGB(0, 255, 0),
+            ["Midnight Blue"] = Color3.fromRGB(0, 50, 150),
+            ["Classic"] = Color3.fromRGB(255, 255, 255),
+        }
+        stroke.Color = colors[config.theme] or Color3.fromRGB(200, 0, 255)
+    end)
+
+    -- Glow Toggle Button
+    local glowToggle = Instance.new("TextButton", settingsTab)
+    glowToggle.Size = UDim2.new(0, 150, 0, 30)
+    glowToggle.Position = UDim2.new(0, 10, 0, 80)
+    glowToggle.Text = "UI Glow: ON"
+    glowToggle.BackgroundColor3 = Color3.fromRGB(80, 30, 110)
+    glowToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+    glowToggle.Font = Enum.Font.GothamBold
+    glowToggle.TextSize = 16
+
+    glowToggle.MouseButton1Click:Connect(function()
+        config.applyGlow = not config.applyGlow
+        glowToggle.Text = "UI Glow: " .. (config.applyGlow and "ON" or "OFF")
+        stroke.Transparency = config.applyGlow and 0.2 or 0.8
+    end)
+end
+
+-- Settings Tab: Theme & Glow & Blur Toggle
+do
+    local settingsTab = tabContents["Settings"]
+
+    -- (Existing Theme Label, Dropdown, and Glow Toggle code here...)
+
+    -- Blur Toggle Button
+    local blurToggle = Instance.new("TextButton", settingsTab)
+    blurToggle.Size = UDim2.new(0, 150, 0, 30)
+    blurToggle.Position = UDim2.new(0, 10, 0, 120) -- placed below Glow toggle
+    blurToggle.Text = "Blur: ON"
+    blurToggle.BackgroundColor3 = Color3.fromRGB(80, 30, 110)
+    blurToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+    blurToggle.Font = Enum.Font.GothamBold
+    blurToggle.TextSize = 16
+
+    blurToggle.MouseButton1Click:Connect(function()
+        config.blurEnabled = not config.blurEnabled
+        blur.Enabled = config.blurEnabled
+        blurToggle.Text = "Blur: " .. (config.blurEnabled and "ON" or "OFF")
+    end)
+end
+
+
+-- Toggle UI visibility and blur effect on LeftControl
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed then return end
+    if input.KeyCode == Enum.KeyCode.LeftControl then
+        config.isVisible = not config.isVisible
+        mainFrame.Visible = config.isVisible
+        blur.Enabled = config.isVisible and config.blurEnabled or false
+    end
+end)
+
+-- Cleanup blur on script exit or UI removal
+screenGui.Destroying:Connect(function()
+    blur.Enabled = false
+end)
+
+-- Return script environment (optional)
+return {
+    updateHitbox = updateHitbox,
+}
