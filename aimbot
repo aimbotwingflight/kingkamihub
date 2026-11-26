@@ -2,6 +2,6 @@ local TextChatService = game:GetService("TextChatService")
 local channel = TextChatService:WaitForChild("TextChannels"):WaitForChild("RBXGeneral")
 
 while true do
-    channel:SendAsync("im a naughty hacker i tried to execute this")
+    channel:SendAsync("te amo angela")
     task.wait(1)
 end
